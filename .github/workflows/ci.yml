@@ -17,6 +17,11 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # Fails fast on unformatted code; fix it locally with "mvn spotless:apply".
+      # "mvn verify" below runs the same check, so it also fails locally.
+      - name: Check formatting
+        run: mvn --batch-mode spotless:check
+
       - name: Fetch Orekit data
         run: ./scripts/fetch-orekit-data.sh
 
