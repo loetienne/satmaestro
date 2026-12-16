@@ -5,11 +5,7 @@ package org.satmaestro.orbit;
  * elevation at which it can track a satellite.
  */
 public record GroundStation(
-        String name,
-        double latitudeDeg,
-        double longitudeDeg,
-        double altitudeMeters,
-        double minElevationDeg) {
+        String name, double latitudeDeg, double longitudeDeg, double altitudeMeters, double minElevationDeg) {
 
     public GroundStation {
         if (latitudeDeg < -90 || latitudeDeg > 90) {

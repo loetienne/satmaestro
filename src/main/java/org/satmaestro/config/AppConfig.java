@@ -1,7 +1,6 @@
 package org.satmaestro.config;
 
 import java.nio.file.Path;
-
 import org.satmaestro.orbit.OrbitalElementsSource;
 import org.satmaestro.orbit.OrekitData;
 import org.satmaestro.orbit.PassCalculator;
@@ -21,8 +20,8 @@ public class AppConfig {
     }
 
     @Bean
-    public PassService passService(OrbitalElementsSource elements, PassCalculator calculator,
-                                   SatMaestroProperties properties) {
+    public PassService passService(
+            OrbitalElementsSource elements, PassCalculator calculator, SatMaestroProperties properties) {
         return new PassService(elements, calculator, properties.defaultGroups());
     }
 }

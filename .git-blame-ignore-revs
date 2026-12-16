@@ -1,0 +1,7 @@
+# Commits that only reformat code, skipped by "git blame".
+# GitHub reads this file automatically. Locally, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Use full commit ids, and add each future formatting-only commit here.
+
+# style: apply palantir-java-format to all Java code
+ce367d55b3d035bb81fde6786752dd59dd2c9794

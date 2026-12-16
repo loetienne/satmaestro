@@ -1,7 +1,6 @@
 package org.satmaestro.api;
 
 import java.time.temporal.ChronoUnit;
-
 import org.satmaestro.orbit.SatellitePass;
 
 /** A pass as returned by the API: UTC times to the second, angles rounded to 0.1 degree. */

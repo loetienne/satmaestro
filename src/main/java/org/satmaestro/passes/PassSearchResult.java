@@ -2,7 +2,6 @@ package org.satmaestro.passes;
 
 import java.time.Instant;
 import java.util.List;
-
 import org.satmaestro.orbit.SatellitePass;
 
 /**
@@ -11,9 +10,4 @@ import org.satmaestro.orbit.SatellitePass;
  * @param passes              passes of all computed satellites, sorted by start time
  */
 public record PassSearchResult(
-        Instant from,
-        Instant to,
-        int satellitesRequested,
-        int satellitesComputed,
-        List<SatellitePass> passes) {
-}
+        Instant from, Instant to, int satellitesRequested, int satellitesComputed, List<SatellitePass> passes) {}

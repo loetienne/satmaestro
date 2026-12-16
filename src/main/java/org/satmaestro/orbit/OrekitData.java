@@ -2,7 +2,6 @@ package org.satmaestro.orbit;
 
 import java.io.File;
 import java.nio.file.Path;
-
 import org.orekit.data.DataContext;
 import org.orekit.data.DataProvidersManager;
 import org.orekit.data.DirectoryCrawler;
@@ -21,8 +20,7 @@ public final class OrekitData {
 
     private static Path loadedFrom;
 
-    private OrekitData() {
-    }
+    private OrekitData() {}
 
     /**
      * Registers the data folder or zip and checks right away that time scales and the

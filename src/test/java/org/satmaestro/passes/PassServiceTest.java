@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.satmaestro.orbit.FakeElementsSource;
@@ -41,8 +40,8 @@ class PassServiceTest {
 
     @Test
     void groupResultsAreMergedAndSortedByStartTime() {
-        List<SatellitePass> passes =
-                service.findPasses(LIEGE, null, "stations", TLE_EPOCH, Duration.ofHours(24)).passes();
+        List<SatellitePass> passes = service.findPasses(LIEGE, null, "stations", TLE_EPOCH, Duration.ofHours(24))
+                .passes();
 
         assertEquals(10, passes.size(), "five passes for each of the two satellites");
         for (int i = 1; i < passes.size(); i++) {
@@ -70,15 +69,18 @@ class PassServiceTest {
 
     @Test
     void rejectsIdsAndGroupTogether() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> service.findPasses(LIEGE, List.of(25544), "stations", TLE_EPOCH, Duration.ofHours(1)));
     }
 
     @Test
     void rejectsUnknownSatelliteAndTooLongWindow() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> service.findPasses(LIEGE, List.of(99999), null, TLE_EPOCH, Duration.ofHours(1)));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> service.findPasses(LIEGE, List.of(25544), null, TLE_EPOCH, Duration.ofHours(73)));
     }
 }

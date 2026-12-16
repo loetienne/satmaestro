@@ -20,8 +20,7 @@ public final class VisibilityPrefilter {
     private static final double EARTH_POLAR_RADIUS_M = 6_356_752.3;
     private static final double MARGIN_DEG = 2.0;
 
-    private VisibilityPrefilter() {
-    }
+    private VisibilityPrefilter() {}
 
     public static boolean mayBeVisible(OmmElements satellite, GroundStation station) {
         double meanMotion = satellite.meanMotionRevPerDay() * 2.0 * Math.PI / 86_400.0;

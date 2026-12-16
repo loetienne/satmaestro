@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import org.orekit.errors.OrekitException;
 import org.orekit.propagation.analytical.tle.TLE;
 import org.orekit.time.AbsoluteDate;
@@ -56,8 +55,8 @@ public class PassService {
      * @param noradIds satellites to include, or null/empty
      * @param group    a CelesTrak group, or null; with neither ids nor group, the default list is used
      */
-    public PassSearchResult findPasses(GroundStation station, List<Integer> noradIds, String group,
-                                       Instant from, Duration window) {
+    public PassSearchResult findPasses(
+            GroundStation station, List<Integer> noradIds, String group, Instant from, Duration window) {
         if (window.isNegative() || window.isZero() || window.compareTo(MAX_WINDOW) > 0) {
             throw new IllegalArgumentException(
                     "the window must be positive and at most " + MAX_WINDOW.toHours() + " hours");
@@ -67,8 +66,8 @@ public class PassService {
                 .filter(satellite -> VisibilityPrefilter.mayBeVisible(satellite, station))
                 .toList();
         if (reachable.size() > MAX_SATELLITES) {
-            throw new IllegalArgumentException("too many satellites (" + reachable.size()
-                    + "), the limit is " + MAX_SATELLITES + " per request");
+            throw new IllegalArgumentException(
+                    "too many satellites (" + reachable.size() + "), the limit is " + MAX_SATELLITES + " per request");
         }
 
         UTCScale utc = TimeScalesFactory.getUTC();
@@ -84,8 +83,8 @@ public class PassService {
         return new PassSearchResult(from, from.plus(window), requested.size(), reachable.size(), passes);
     }
 
-    private List<SatellitePass> passesOf(OmmElements satellite, GroundStation station,
-                                         AbsoluteDate start, AbsoluteDate end, UTCScale utc) {
+    private List<SatellitePass> passesOf(
+            OmmElements satellite, GroundStation station, AbsoluteDate start, AbsoluteDate end, UTCScale utc) {
         try {
             TLE tle = TleFactory.fromOmm(satellite, utc);
             return calculator.computePasses(tle, satellite.name(), station, start, end);
@@ -108,8 +107,8 @@ public class PassService {
         if (byId) {
             List<OmmElements> found = new ArrayList<>();
             for (Integer id : noradIds.stream().distinct().toList()) {
-                found.add(elements.satellite(id).orElseThrow(
-                        () -> new IllegalArgumentException("unknown NORAD id " + id)));
+                found.add(elements.satellite(id)
+                        .orElseThrow(() -> new IllegalArgumentException("unknown NORAD id " + id)));
             }
             return found;
         }

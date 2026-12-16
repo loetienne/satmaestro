@@ -2,7 +2,6 @@ package org.satmaestro.api;
 
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-
 import org.satmaestro.passes.PassSearchResult;
 
 /**
@@ -10,11 +9,7 @@ import org.satmaestro.passes.PassSearchResult;
  * @param satellitesComputed  satellites that can be seen from the station at all, and were computed
  */
 public record PassSearchResponse(
-        String from,
-        String to,
-        int satellitesRequested,
-        int satellitesComputed,
-        List<PassResponse> passes) {
+        String from, String to, int satellitesRequested, int satellitesComputed, List<PassResponse> passes) {
 
     public static PassSearchResponse from(PassSearchResult result) {
         return new PassSearchResponse(

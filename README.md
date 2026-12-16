@@ -14,6 +14,9 @@ mvn verify                       # unit tests, including a comparison against Sk
 mvn spring-boot:run
 ```
 
+The code is formatted with [palantir-java-format](https://github.com/palantir/palantir-java-format)
+through Spotless. `mvn verify` and the CI fail on unformatted code; run `mvn spotless:apply` to fix it.
+
 On Windows, in PowerShell:
 
 ```powershell

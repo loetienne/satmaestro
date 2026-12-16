@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.orekit.propagation.analytical.tle.TLE;
@@ -26,11 +25,11 @@ class PassCalculatorTest {
 
     /** AOS, TCA, LOS, max elevation (deg), AOS azimuth (deg), LOS azimuth (deg) from Skyfield. */
     private static final Object[][] SKYFIELD_PASSES = {
-            {"2008-09-20T18:22:02.696Z", "2008-09-20T18:22:20.249Z", "2008-09-20T18:22:37.744Z", 10.102, 143.109, 131.642},
-            {"2008-09-20T19:54:15.574Z", "2008-09-20T19:57:05.828Z", "2008-09-20T19:59:56.338Z", 45.933, 229.979, 80.487},
-            {"2008-09-20T21:29:27.281Z", "2008-09-20T21:32:23.453Z", "2008-09-20T21:35:19.457Z", 71.593, 269.075, 80.005},
-            {"2008-09-20T23:04:52.500Z", "2008-09-20T23:07:49.088Z", "2008-09-20T23:10:44.928Z", 87.418, 283.006, 105.531},
-            {"2008-09-21T00:40:27.668Z", "2008-09-21T00:42:54.387Z", "2008-09-21T00:45:20.436Z", 23.880, 269.672, 156.430},
+        {"2008-09-20T18:22:02.696Z", "2008-09-20T18:22:20.249Z", "2008-09-20T18:22:37.744Z", 10.102, 143.109, 131.642},
+        {"2008-09-20T19:54:15.574Z", "2008-09-20T19:57:05.828Z", "2008-09-20T19:59:56.338Z", 45.933, 229.979, 80.487},
+        {"2008-09-20T21:29:27.281Z", "2008-09-20T21:32:23.453Z", "2008-09-20T21:35:19.457Z", 71.593, 269.075, 80.005},
+        {"2008-09-20T23:04:52.500Z", "2008-09-20T23:07:49.088Z", "2008-09-20T23:10:44.928Z", 87.418, 283.006, 105.531},
+        {"2008-09-21T00:40:27.668Z", "2008-09-21T00:42:54.387Z", "2008-09-21T00:45:20.436Z", 23.880, 269.672, 156.430},
     };
 
     private static TimeScale utc;
@@ -105,7 +104,8 @@ class PassCalculatorTest {
     @Test
     void windowMustMoveForward() {
         AbsoluteDate start = iss.getDate();
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> calculator.computePasses(iss, "ISS", LIEGE, start, start.shiftedBy(-60.0)));
     }
 
@@ -137,7 +137,10 @@ class PassCalculatorTest {
             for (int i = 0; i < expected.size(); i++) {
                 assertClose(expected.get(i).aos(), actual.get(i).aos(), 0.01, orbit.name() + " AOS " + i);
                 assertClose(expected.get(i).los(), actual.get(i).los(), 0.01, orbit.name() + " LOS " + i);
-                assertEquals(expected.get(i).maxElevationDeg(), actual.get(i).maxElevationDeg(), 0.001,
+                assertEquals(
+                        expected.get(i).maxElevationDeg(),
+                        actual.get(i).maxElevationDeg(),
+                        0.001,
                         orbit.name() + " max elevation " + i);
                 compared++;
             }
@@ -147,7 +150,8 @@ class PassCalculatorTest {
 
     private static void assertClose(Instant expected, Instant actual, double toleranceSeconds, String what) {
         double gap = Math.abs(Duration.between(expected, actual).toNanos()) / 1.0e9;
-        assertTrue(gap <= toleranceSeconds, what + ": expected " + expected + " but was " + actual
-                + " (" + gap + " s apart)");
+        assertTrue(
+                gap <= toleranceSeconds,
+                what + ": expected " + expected + " but was " + actual + " (" + gap + " s apart)");
     }
 }

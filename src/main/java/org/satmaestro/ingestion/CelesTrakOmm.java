@@ -2,7 +2,6 @@ package org.satmaestro.ingestion;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import org.satmaestro.orbit.OmmElements;
 
 /** One entry of CelesTrak's GP data in JSON form (field names as published by CelesTrak). */
@@ -27,10 +26,25 @@ public record CelesTrakOmm(
         @JsonProperty("MEAN_MOTION_DDOT") double meanMotionDdot) {
 
     public OmmElements toElements() {
-        char classification = classificationType == null || classificationType.isBlank()
-                ? 'U' : classificationType.charAt(0);
-        return new OmmElements(noradCatId, objectName, objectId, epoch, meanMotion, eccentricity,
-                inclination, raOfAscNode, argOfPericenter, meanAnomaly, bstar, meanMotionDot,
-                meanMotionDdot, classification, ephemerisType, elementSetNo, revAtEpoch);
+        char classification =
+                classificationType == null || classificationType.isBlank() ? 'U' : classificationType.charAt(0);
+        return new OmmElements(
+                noradCatId,
+                objectName,
+                objectId,
+                epoch,
+                meanMotion,
+                eccentricity,
+                inclination,
+                raOfAscNode,
+                argOfPericenter,
+                meanAnomaly,
+                bstar,
+                meanMotionDot,
+                meanMotionDdot,
+                classification,
+                ephemerisType,
+                elementSetNo,
+                revAtEpoch);
     }
 }
