@@ -20,9 +20,23 @@ public final class FakeElementsSource implements OrbitalElementsSource {
 
     private static OmmElements twin() {
         OmmElements iss = OrekitTestData.ISS_OMM;
-        return new OmmElements(TWIN_NORAD_ID, "ISS TWIN", iss.objectId(), iss.epoch(), iss.meanMotionRevPerDay(),
-                iss.eccentricity(), iss.inclinationDeg(), iss.raanDeg(), iss.argPerigeeDeg(),
-                iss.meanAnomalyDeg(), iss.bstar(), iss.meanMotionDot(), iss.meanMotionDdot(),
-                iss.classification(), iss.ephemerisType(), iss.elementSetNo(), iss.revAtEpoch());
+        return new OmmElements(
+                TWIN_NORAD_ID,
+                "ISS TWIN",
+                iss.objectId(),
+                iss.epoch(),
+                iss.meanMotionRevPerDay(),
+                iss.eccentricity(),
+                iss.inclinationDeg(),
+                iss.raanDeg(),
+                iss.argPerigeeDeg(),
+                iss.meanAnomalyDeg(),
+                iss.bstar(),
+                iss.meanMotionDot(),
+                iss.meanMotionDdot(),
+                iss.classification(),
+                iss.ephemerisType(),
+                iss.elementSetNo(),
+                iss.revAtEpoch());
     }
 }

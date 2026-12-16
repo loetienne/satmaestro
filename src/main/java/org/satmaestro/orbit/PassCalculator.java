@@ -3,7 +3,6 @@ package org.satmaestro.orbit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
 import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.orekit.bodies.GeodeticPoint;
 import org.orekit.bodies.OneAxisEllipsoid;
@@ -56,18 +55,21 @@ public class PassCalculator {
      */
     PassCalculator(boolean adaptiveStep) {
         Frame itrf = FramesFactory.getITRF(IERSConventions.IERS_2010, true);
-        this.earth = new OneAxisEllipsoid(
-                Constants.WGS84_EARTH_EQUATORIAL_RADIUS, Constants.WGS84_EARTH_FLATTENING, itrf);
+        this.earth =
+                new OneAxisEllipsoid(Constants.WGS84_EARTH_EQUATORIAL_RADIUS, Constants.WGS84_EARTH_FLATTENING, itrf);
         this.adaptiveStep = adaptiveStep;
     }
 
-    public List<SatellitePass> computePasses(TLE tle, String satelliteName, GroundStation station,
-                                             AbsoluteDate start, AbsoluteDate end) {
+    public List<SatellitePass> computePasses(
+            TLE tle, String satelliteName, GroundStation station, AbsoluteDate start, AbsoluteDate end) {
         if (!end.isAfter(start)) {
             throw new IllegalArgumentException("the end of the window must be after its start");
         }
-        TopocentricFrame topo = new TopocentricFrame(earth,
-                new GeodeticPoint(Math.toRadians(station.latitudeDeg()), Math.toRadians(station.longitudeDeg()),
+        TopocentricFrame topo = new TopocentricFrame(
+                earth,
+                new GeodeticPoint(
+                        Math.toRadians(station.latitudeDeg()),
+                        Math.toRadians(station.longitudeDeg()),
                         station.altitudeMeters()),
                 station.name());
         double minElevation = Math.toRadians(station.minElevationDeg());
@@ -75,7 +77,8 @@ public class PassCalculator {
         AdaptableInterval checkInterval = adaptiveStep
                 // Fine checks between 5 degrees below and 15 degrees above the minimum elevation
                 // (Orekit's default band around the horizon, moved to the station's minimum).
-                ? ElevationDetectionAdaptableIntervalFactory.getAdaptableInterval(topo,
+                ? ElevationDetectionAdaptableIntervalFactory.getAdaptableInterval(
+                        topo,
                         minElevation + ElevationDetectionAdaptableIntervalFactory.DEFAULT_ELEVATION_SWITCH_INF,
                         minElevation + ElevationDetectionAdaptableIntervalFactory.DEFAULT_ELEVATION_SWITCH_SUP,
                         FINE_CHECK_SECONDS)

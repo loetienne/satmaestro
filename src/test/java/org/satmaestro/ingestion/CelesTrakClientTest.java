@@ -16,7 +16,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.satmaestro.config.SatMaestroProperties;
@@ -70,8 +69,7 @@ class CelesTrakClientTest {
 
     @Test
     void asksAgainOnceTheCacheHasExpired() {
-        server.expect(times(2), requestTo(ISS_URL))
-                .andRespond(withSuccess(ISS_JSON, MediaType.APPLICATION_JSON));
+        server.expect(times(2), requestTo(ISS_URL)).andRespond(withSuccess(ISS_JSON, MediaType.APPLICATION_JSON));
 
         client.satellite(25544);
         clock.advance(Duration.ofHours(3));

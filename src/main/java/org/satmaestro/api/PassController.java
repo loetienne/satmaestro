@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-
 import org.satmaestro.orbit.GroundStation;
 import org.satmaestro.passes.PassService;
 import org.springframework.beans.factory.annotation.Autowired;

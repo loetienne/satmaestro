@@ -8,7 +8,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.satmaestro.orbit.FakeElementsSource;
@@ -46,7 +45,9 @@ class PassControllerTest {
     @Test
     void chosenSatelliteGivesItsPasses() throws Exception {
         mvc.perform(get("/api/passes")
-                        .param("lat", "50.6").param("lon", "5.6").param("alt", "180")
+                        .param("lat", "50.6")
+                        .param("lon", "5.6")
+                        .param("alt", "180")
                         .param("norad", "25544"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.passes.length()").value(5))
@@ -59,8 +60,12 @@ class PassControllerTest {
     @Test
     void explicitStartTimeIsUsed() throws Exception {
         mvc.perform(get("/api/passes")
-                        .param("lat", "50.6").param("lon", "5.6").param("alt", "180")
-                        .param("norad", "25544").param("from", "2008-09-20T21:32:00Z").param("hours", "1"))
+                        .param("lat", "50.6")
+                        .param("lon", "5.6")
+                        .param("alt", "180")
+                        .param("norad", "25544")
+                        .param("from", "2008-09-20T21:32:00Z")
+                        .param("hours", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.passes.length()").value(1))
                 .andExpect(jsonPath("$.passes[0].startsBeforeWindow").value(true));
@@ -75,8 +80,11 @@ class PassControllerTest {
 
     @Test
     void idsAndGroupTogetherAreABadRequest() throws Exception {
-        mvc.perform(get("/api/passes").param("lat", "50.6").param("lon", "5.6")
-                        .param("norad", "25544").param("group", "stations"))
+        mvc.perform(get("/api/passes")
+                        .param("lat", "50.6")
+                        .param("lon", "5.6")
+                        .param("norad", "25544")
+                        .param("group", "stations"))
                 .andExpect(status().isBadRequest());
     }
 }

@@ -2,7 +2,6 @@ package org.satmaestro.config;
 
 import java.time.Duration;
 import java.util.List;
-
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
@@ -18,8 +17,7 @@ public record SatMaestroProperties(
         @DefaultValue("satnogs") List<String> defaultGroups) {
 
     /** @param dataPath folder or zip holding the Orekit reference data */
-    public record Orekit(@DefaultValue("orekit-data") String dataPath) {
-    }
+    public record Orekit(@DefaultValue("orekit-data") String dataPath) {}
 
     /**
      * @param baseUrl   CelesTrak address
@@ -29,6 +27,5 @@ public record SatMaestroProperties(
     public record Celestrak(
             @DefaultValue("https://celestrak.org") String baseUrl,
             @DefaultValue("2h") Duration cacheTtl,
-            @DefaultValue("SatMaestro/0.1") String userAgent) {
-    }
+            @DefaultValue("SatMaestro/0.1") String userAgent) {}
 }

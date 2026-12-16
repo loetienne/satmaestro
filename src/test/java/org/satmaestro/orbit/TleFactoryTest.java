@@ -48,10 +48,9 @@ class TleFactoryTest {
         TLE fromOmm = TleFactory.fromOmm(OrekitTestData.ISS_OMM, utc);
         AbsoluteDate oneDayLater = fromLines.getDate().shiftedBy(86_400.0);
 
-        Vector3D expected = TLEPropagator.selectExtrapolator(fromLines)
-                .getPosition(oneDayLater, FramesFactory.getTEME());
-        Vector3D actual = TLEPropagator.selectExtrapolator(fromOmm)
-                .getPosition(oneDayLater, FramesFactory.getTEME());
+        Vector3D expected =
+                TLEPropagator.selectExtrapolator(fromLines).getPosition(oneDayLater, FramesFactory.getTEME());
+        Vector3D actual = TLEPropagator.selectExtrapolator(fromOmm).getPosition(oneDayLater, FramesFactory.getTEME());
 
         assertEquals(0.0, Vector3D.distance(expected, actual), 1.0e-3, "distance in metres");
     }
@@ -59,10 +58,23 @@ class TleFactoryTest {
     @Test
     void unknownInternationalDesignatorLeavesLaunchFieldsEmpty() {
         OmmElements omm = OrekitTestData.ISS_OMM;
-        OmmElements unknown = new OmmElements(omm.noradId(), omm.name(), "UNKNOWN", omm.epoch(),
-                omm.meanMotionRevPerDay(), omm.eccentricity(), omm.inclinationDeg(), omm.raanDeg(),
-                omm.argPerigeeDeg(), omm.meanAnomalyDeg(), omm.bstar(), omm.meanMotionDot(),
-                omm.meanMotionDdot(), omm.classification(), omm.ephemerisType(), omm.elementSetNo(),
+        OmmElements unknown = new OmmElements(
+                omm.noradId(),
+                omm.name(),
+                "UNKNOWN",
+                omm.epoch(),
+                omm.meanMotionRevPerDay(),
+                omm.eccentricity(),
+                omm.inclinationDeg(),
+                omm.raanDeg(),
+                omm.argPerigeeDeg(),
+                omm.meanAnomalyDeg(),
+                omm.bstar(),
+                omm.meanMotionDot(),
+                omm.meanMotionDdot(),
+                omm.classification(),
+                omm.ephemerisType(),
+                omm.elementSetNo(),
                 omm.revAtEpoch());
 
         TLE tle = TleFactory.fromOmm(unknown, utc);

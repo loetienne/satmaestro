@@ -33,5 +33,4 @@ public record OmmElements(
         char classification,
         int ephemerisType,
         int elementSetNo,
-        int revAtEpoch) {
-}
+        int revAtEpoch) {}

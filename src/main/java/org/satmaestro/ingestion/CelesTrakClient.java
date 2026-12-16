@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
-
 import org.satmaestro.config.SatMaestroProperties;
 import org.satmaestro.orbit.OmmElements;
 import org.satmaestro.orbit.OrbitalElementsSource;
@@ -45,8 +44,7 @@ public class CelesTrakClient implements OrbitalElementsSource {
     }
 
     CelesTrakClient(RestClient.Builder builder, SatMaestroProperties.Celestrak settings, Clock clock) {
-        this.http = builder
-                .baseUrl(settings.baseUrl())
+        this.http = builder.baseUrl(settings.baseUrl())
                 .defaultHeader(HttpHeaders.USER_AGENT, settings.userAgent())
                 .build();
         this.cacheTtl = settings.cacheTtl();
@@ -80,7 +78,8 @@ public class CelesTrakClient implements OrbitalElementsSource {
             if (cached != null) {
                 return cached.elements();
             }
-            throw new CelesTrakUnavailableException("CelesTrak calls are paused until " + pausedUntil + " after an error");
+            throw new CelesTrakUnavailableException(
+                    "CelesTrak calls are paused until " + pausedUntil + " after an error");
         }
         try {
             List<OmmElements> fresh = download(key, value);
@@ -106,8 +105,8 @@ public class CelesTrakClient implements OrbitalElementsSource {
                         .build())
                 .exchange((request, response) -> {
                     if (response.getStatusCode().isError()) {
-                        throw new CelesTrakUnavailableException(
-                                "CelesTrak answered HTTP " + response.getStatusCode().value());
+                        throw new CelesTrakUnavailableException("CelesTrak answered HTTP "
+                                + response.getStatusCode().value());
                     }
                     MediaType type = response.getHeaders().getContentType();
                     if (type == null || !type.getSubtype().contains("json")) {
@@ -115,10 +114,11 @@ public class CelesTrakClient implements OrbitalElementsSource {
                         return List.of();
                     }
                     CelesTrakOmm[] body = response.bodyTo(CelesTrakOmm[].class);
-                    return body == null ? List.of() : Arrays.stream(body).map(CelesTrakOmm::toElements).toList();
+                    return body == null
+                            ? List.of()
+                            : Arrays.stream(body).map(CelesTrakOmm::toElements).toList();
                 });
     }
 
-    private record CachedAnswer(List<OmmElements> elements, Instant expiresAt) {
-    }
+    private record CachedAnswer(List<OmmElements> elements, Instant expiresAt) {}
 }
