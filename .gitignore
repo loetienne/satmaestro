@@ -1,0 +1,7 @@
+target/
+orekit-data/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+CLAUDE.md
