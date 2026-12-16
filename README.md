@@ -34,7 +34,7 @@ Earth orientation data.
 Then give a position and get every pass of the next 24 hours:
 
 ```bash
-curl "http://localhost:8080/api/passes?lat=50.6&lon=5.6&alt=180"
+curl "http://localhost:8080/api/passes?lat=48.86&lon=2.35&alt=35"
 ```
 
 Without more parameters, the satellites are those of CelesTrak's `satnogs` group, the satellites
@@ -42,8 +42,8 @@ tracked by the SatNOGS network (change it with `satmaestro.default-groups`). You
 satellites by NORAD id, or use another CelesTrak group (`amateur`, `cubesat`, `weather`, `stations`…):
 
 ```bash
-curl "http://localhost:8080/api/passes?lat=50.6&lon=5.6&norad=25544"
-curl "http://localhost:8080/api/passes?lat=50.6&lon=5.6&group=weather&hours=12&minElevation=20"
+curl "http://localhost:8080/api/passes?lat=48.86&lon=2.35&norad=25544"
+curl "http://localhost:8080/api/passes?lat=48.86&lon=2.35&group=weather&hours=12&minElevation=20"
 ```
 
 | Parameter      | Default | Meaning                                              |
@@ -56,25 +56,65 @@ curl "http://localhost:8080/api/passes?lat=50.6&lon=5.6&group=weather&hours=12&m
 | `norad`        | —       | One or more NORAD ids (`norad=25544&norad=43017`)    |
 | `group`        | —       | A CelesTrak group; give `norad` or `group`, not both |
 
-The answer looks like this:
+Here is an extract of a real answer to the first request above (Paris, default `satnogs` group),
+cut down to three passes:
 
 ```json
 {
-  "from": "2027-03-01T18:00:00Z",
-  "to": "2027-03-02T18:00:00Z",
-  "satellitesRequested": 412,
-  "satellitesComputed": 371,
+  "from": "2026-12-16T21:21:45Z",
+  "to": "2026-12-17T21:21:45Z",
+  "satellitesRequested": 622,
+  "satellitesComputed": 607,
   "passes": [
-    { "noradId": 25544, "satellite": "ISS (ZARYA)", "aos": "2027-03-01T18:22:02Z", "tca": "...",
-      "los": "...", "maxElevationDeg": 45.9, "aosAzimuthDeg": 230.0, "losAzimuthDeg": 80.5,
-      "durationSeconds": 340, "startsBeforeWindow": false, "endsAfterWindow": false }
+    {
+      "noradId": 32953,
+      "satellite": "YUBILEINY (RS30)",
+      "aos": "2026-12-16T21:21:45Z",
+      "tca": "2026-12-16T21:25:54Z",
+      "los": "2026-12-16T21:34:43Z",
+      "maxElevationDeg": 77.4,
+      "aosAzimuthDeg": 358.6,
+      "losAzimuthDeg": 165.4,
+      "durationSeconds": 777,
+      "startsBeforeWindow": true,
+      "endsAfterWindow": false
+    },
+    {
+      "noradId": 43700,
+      "satellite": "ES'HAIL 2",
+      "aos": "2026-12-16T21:21:45Z",
+      "tca": "2026-12-16T23:30:05Z",
+      "los": "2026-12-17T21:21:45Z",
+      "maxElevationDeg": 29.6,
+      "aosAzimuthDeg": 150,
+      "losAzimuthDeg": 150,
+      "durationSeconds": 86400,
+      "startsBeforeWindow": true,
+      "endsAfterWindow": true
+    },
+    {
+      "noradId": 25544,
+      "satellite": "ISS (ZARYA)",
+      "aos": "2026-12-17T04:49:25Z",
+      "tca": "2026-12-17T04:52:29Z",
+      "los": "2026-12-17T04:55:32Z",
+      "maxElevationDeg": 33.5,
+      "aosAzimuthDeg": 212.2,
+      "losAzimuthDeg": 80.1,
+      "durationSeconds": 367,
+      "startsBeforeWindow": false,
+      "endsAfterWindow": false
+    }
   ]
 }
 ```
 
-(The figures are an illustration.) Each pass gives AOS (rise), TCA (highest point), LOS (set), maximum elevation, rise and set azimuths,
+`satellitesComputed` is lower than `satellitesRequested` because the prefilter (see below) drops
+the satellites that can never rise above the minimum elevation at this latitude.
+Each pass gives AOS (rise), TCA (highest point), LOS (set), maximum elevation, rise and set azimuths,
 and two flags telling whether the pass was already under way at the start of the window or still
-under way at its end. Errors come back as RFC 9457 problem details (400 for a bad request,
+under way at its end. A geostationary satellite such as ES'HAIL 2 (QO-100) stays in view the whole
+time, so its "pass" fills the window and both flags are set. Errors come back as RFC 9457 problem details (400 for a bad request,
 503 when CelesTrak cannot be reached and nothing is cached).
 
 ## How it is built
@@ -108,8 +148,10 @@ A request without satellites covers a few hundred of them, so three things keep 
    exactly the same passes as a fixed 10-second step (within 1 ms), about 6 times faster.
 3. **Parallelism.** Satellites are independent and computed on all cores.
 
-Measured on a 2-core machine: about 450 satellites over 24 hours in roughly 4 seconds,
-11 seconds over 72 hours. More cores should mean shorter times.
+First real run, with the full `satnogs` group: 622 satellites requested, 607 computed
+after the prefilter, and the answer in about 7 seconds for a 24-hour window. Earlier measurement
+on a 2-core machine: about 450 satellites over 24 hours in roughly 4 seconds, 11 seconds over
+72 hours. More cores should mean shorter times.
 
 ## Accuracy
 
