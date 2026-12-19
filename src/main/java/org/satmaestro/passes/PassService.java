@@ -5,17 +5,20 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.logging.Logger;
 import org.orekit.errors.OrekitException;
 import org.orekit.propagation.analytical.tle.TLE;
 import org.orekit.time.AbsoluteDate;
 import org.orekit.time.TimeScalesFactory;
 import org.orekit.time.UTCScale;
+import org.satmaestro.orbit.ElementsFreshness;
 import org.satmaestro.orbit.GroundStation;
 import org.satmaestro.orbit.OmmElements;
 import org.satmaestro.orbit.OrbitCheck;
@@ -49,12 +52,14 @@ public class PassService {
     private final SatelliteGroups groups;
     private final PassCalculator calculator;
     private final OrbitCheck orbitCheck;
+    private final ElementsFreshness freshness;
     private final long maxSatelliteHours;
 
     /**
      * @param elements          default list and satellites by id
      * @param groups            named groups (CelesTrak), asked for explicitly
      * @param orbitCheck        discards satellites whose orbit is invalid over the window
+     * @param freshness         flags passes computed from elements that are too old; removes nothing
      * @param maxSatelliteHours provisional budget of one request: satellites computed times hours of
      *                          window; until the v0.2 batch precomputes passes
      */
@@ -63,6 +68,7 @@ public class PassService {
             SatelliteGroups groups,
             PassCalculator calculator,
             OrbitCheck orbitCheck,
+            ElementsFreshness freshness,
             long maxSatelliteHours) {
         if (maxSatelliteHours <= 0) {
             throw new IllegalArgumentException("the satellite-hours budget must be positive");
@@ -71,6 +77,7 @@ public class PassService {
         this.groups = groups;
         this.calculator = calculator;
         this.orbitCheck = orbitCheck;
+        this.freshness = freshness;
         this.maxSatelliteHours = maxSatelliteHours;
     }
 
@@ -106,8 +113,12 @@ public class PassService {
                 .toList();
 
         Map<Integer, OmmElements> used = new HashMap<>();
+        Set<SatellitePass> stale = new HashSet<>();
         for (SatelliteResult result : computed) {
             used.put(result.satellite().noradId(), result.satellite());
+            result.passes().stream()
+                    .filter(pass -> freshness.isStale(result.satellite(), pass.aos()))
+                    .forEach(stale::add);
             if (tooManyPasses(result.passes().size(), window)) {
                 LOG.warning("NORAD " + result.satellite().noradId() + " ("
                         + result.satellite().name() + ") has "
@@ -128,6 +139,7 @@ public class PassService {
                 reachable.size() - computed.size(),
                 oldestDownload,
                 passes,
+                stale,
                 used);
     }
 

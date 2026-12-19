@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.satmaestro.orbit.ElementsFreshness;
 import org.satmaestro.orbit.FakeElementsSource;
 import org.satmaestro.orbit.GroundStation;
 import org.satmaestro.orbit.OmmElements;
@@ -32,7 +33,13 @@ class PassServiceTest {
     static void setUp() {
         OrekitTestData.ensureLoaded();
         FakeElementsSource fake = new FakeElementsSource();
-        service = new PassService(fake, fake, new PassCalculator(), new OrbitCheck(120), 40_000);
+        service = new PassService(
+                fake,
+                fake,
+                new PassCalculator(),
+                new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
+                40_000);
     }
 
     @Test
@@ -40,7 +47,7 @@ class PassServiceTest {
         PassSearchResult result = service.findPasses(LIEGE, List.of(25544), null, TLE_EPOCH, Duration.ofHours(24));
 
         assertEquals(5, result.passes().size());
-        assertEquals("ISS (ZARYA)", result.passes().get(0).satelliteName());
+        assertEquals("ISS (ZARYA)", result.passes().getFirst().satelliteName());
         assertEquals(TLE_EPOCH.plus(Duration.ofHours(24)), result.to());
     }
 
@@ -51,7 +58,7 @@ class PassServiceTest {
 
         assertEquals(10, passes.size(), "five passes for each of the two satellites");
         for (int i = 1; i < passes.size(); i++) {
-            assertTrue(!passes.get(i).aos().isBefore(passes.get(i - 1).aos()), "sorted by AOS");
+            assertFalse(passes.get(i).aos().isBefore(passes.get(i - 1).aos()), "sorted by AOS");
         }
     }
 
@@ -89,8 +96,13 @@ class PassServiceTest {
                 return Optional.empty();
             }
         };
-        PassService mixed =
-                new PassService(source, new FakeElementsSource(), new PassCalculator(), new OrbitCheck(120), 40_000);
+        PassService mixed = new PassService(
+                source,
+                new FakeElementsSource(),
+                new PassCalculator(),
+                new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
+                40_000);
 
         PassSearchResult result =
                 mixed.findPasses(LIEGE, null, null, Instant.parse("2026-12-17T23:00:00Z"), Duration.ofHours(24));
@@ -100,6 +112,29 @@ class PassServiceTest {
         assertEquals(1, result.satellitesInvalidOrbit());
         assertFalse(result.passes().isEmpty(), "the other satellite is still computed");
         assertTrue(result.passes().stream().allMatch(pass -> pass.noradId() == fresh.noradId()));
+    }
+
+    @Test
+    void passesAreFlaggedOnceTheElementsAreTooOldAndNoneIsRemoved() {
+        // The window starts 29.5 days after the epoch: the elements turn stale half a day later.
+        Instant from = TLE_EPOCH.plus(Duration.ofHours(29 * 24 + 12));
+        ElementsFreshness never = new ElementsFreshness(Duration.ofDays(9999), Duration.ofDays(9999), 11);
+        FakeElementsSource fake = new FakeElementsSource();
+        PassService unflagged = new PassService(fake, fake, new PassCalculator(), new OrbitCheck(120), never, 40_000);
+
+        PassSearchResult result = service.findPasses(LIEGE, List.of(25544), null, from, Duration.ofHours(24));
+
+        Instant limit = OrekitTestData.ISS_OMM.epochInstant().orElseThrow().plus(Duration.ofDays(30));
+        for (SatellitePass pass : result.passes()) {
+            assertEquals(pass.aos().isAfter(limit), result.hasStaleElements(pass), "pass at " + pass.aos());
+        }
+        int flagged = result.passesWithStaleElements().size();
+        assertTrue(flagged > 0 && flagged < result.passes().size(), "some passes on each side of the limit");
+        assertEquals(
+                unflagged
+                        .findPasses(LIEGE, List.of(25544), null, from, Duration.ofHours(24))
+                        .passes(),
+                result.passes());
     }
 
     @Test
@@ -138,7 +173,13 @@ class PassServiceTest {
     @Test
     void requestsBeyondTheSatelliteHoursBudgetAreRefusedWithAdvice() {
         FakeElementsSource fake = new FakeElementsSource();
-        PassService tight = new PassService(fake, fake, new PassCalculator(), new OrbitCheck(120), 47);
+        PassService tight = new PassService(
+                fake,
+                fake,
+                new PassCalculator(),
+                new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
+                47);
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
@@ -156,7 +197,13 @@ class PassServiceTest {
     @Test
     void satellitesThatCanNeverBeSeenDoNotCountInTheBudget() {
         FakeElementsSource fake = new FakeElementsSource();
-        PassService tight = new PassService(fake, fake, new PassCalculator(), new OrbitCheck(120), 1);
+        PassService tight = new PassService(
+                fake,
+                fake,
+                new PassCalculator(),
+                new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
+                1);
 
         PassSearchResult result = tight.findPasses(SVALBARD, null, null, TLE_EPOCH, Duration.ofHours(72));
 

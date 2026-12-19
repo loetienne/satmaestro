@@ -1,6 +1,10 @@
 package org.satmaestro.orbit;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
+import java.util.Optional;
 
 /**
  * Mean orbital elements of one satellite in the CCSDS OMM layout used by CelesTrak.
@@ -43,4 +47,14 @@ public record OmmElements(
         int elementSetNo,
         int revAtEpoch,
         String source,
-        Instant retrievedAt) {}
+        Instant retrievedAt) {
+
+    /** The epoch as an instant, or empty if it is missing or unreadable. */
+    public Optional<Instant> epochInstant() {
+        try {
+            return Optional.of(LocalDateTime.parse(epoch).toInstant(ZoneOffset.UTC));
+        } catch (DateTimeParseException | NullPointerException e) {
+            return Optional.empty();
+        }
+    }
+}

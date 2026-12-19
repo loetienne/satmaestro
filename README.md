@@ -80,13 +80,15 @@ The answer looks like this:
   "satellitesRequested": 1585,
   "satellitesComputed": 1537,
   "satellitesInvalidOrbit": 26,
+  "passesWithStaleElements": 480,
   "elementsDownloadedAt": "2027-03-01T16:00:03Z",
   "elementsAgeHours": 2.0,
   "passes": [
     { "noradId": 25544, "satellite": "ISS (ZARYA)", "aos": "2027-03-01T18:22:02Z", "tca": "...",
       "los": "...", "maxElevationDeg": 45.9, "aosAzimuthDeg": 230.0, "losAzimuthDeg": 80.5,
       "durationSeconds": 340, "startsBeforeWindow": false, "endsAfterWindow": false,
-      "elementsSource": "Space-Track.org", "elementsEpoch": "2027-03-01T09:14:51Z" }
+      "elementsSource": "Space-Track.org", "elementsEpoch": "2027-03-01T09:14:51Z",
+      "staleElements": false }
   ]
 }
 ```
@@ -99,7 +101,9 @@ those elements were measured (for information: the older, the less accurate). Th
 says when the elements were downloaded (`elementsDownloadedAt`) and how old that download is
 (`elementsAgeHours`). `satellitesInvalidOrbit` counts the satellites discarded because their orbit
 makes no sense over the window: re-entered, or elements too old to be extrapolated
-([docs/core/orbit-validity.md](docs/core/orbit-validity.md)). Errors come back as RFC 9457 problem details (400 for a bad request or a
+([docs/core/orbit-validity.md](docs/core/orbit-validity.md)). `staleElements` is true on a pass whose
+elements are over 30 days old in low orbit, or 90 days otherwise: its times may be wrong. Such passes
+are kept, and counted in `passesWithStaleElements`. Errors come back as RFC 9457 problem details (400 for a bad request or a
 request over budget, 503 when the orbital elements are missing or more than 3 days old).
 
 ## How it is built

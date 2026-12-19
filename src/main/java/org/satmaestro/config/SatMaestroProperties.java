@@ -61,8 +61,15 @@ public record SatMaestroProperties(
      *                          prefilter) times hours of window; to be revisited with the v0.2 batch
      * @param minAltitudeKm     a satellite that SGP4 puts under this altitude at the start or at the end
      *                          of the window is discarded: it has re-entered, or its elements are too old
+     * @param staleAfterLowOrbit    age of the elements, at the start of a pass, beyond which the pass of a
+     *                              satellite in low orbit is flagged {@code staleElements}
+     * @param staleAfterOtherOrbits same limit for every other orbit
+     * @param lowOrbitMinRevsPerDay an orbit is low if it makes more revolutions per day than this
      */
     public record Passes(
             @DefaultValue("40000") long maxSatelliteHours,
-            @DefaultValue("120") double minAltitudeKm) {}
+            @DefaultValue("120") double minAltitudeKm,
+            @DefaultValue("30d") Duration staleAfterLowOrbit,
+            @DefaultValue("90d") Duration staleAfterOtherOrbits,
+            @DefaultValue("11") double lowOrbitMinRevsPerDay) {}
 }
