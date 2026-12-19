@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Fails fast on unformatted code; fix it locally with "mvn spotless:apply".
+      # "mvn verify" below runs the same check, so it also fails locally.
+      - name: Check formatting
+        run: mvn --batch-mode spotless:check
+
+      - name: Fetch Orekit data
+        run: ./scripts/fetch-orekit-data.sh
+
+      - name: Build and test
+        run: mvn --batch-mode verify
