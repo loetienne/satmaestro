@@ -143,6 +143,12 @@ independent SGP4 implementation, on a full day of ISS passes. The two agree with
 times and 0.01 degree on elevation; the test allows 2 seconds and 0.1 degree.
 `scripts/skyfield_reference.py` regenerates the reference values.
 
+`SatnogsReferenceTest` compares them with the passes SatNOGS Network announced for a real station
+(3106, 15° horizon), using the TLE stored with each observation. On the 326 finished observations of
+2026-12-09 to 2026-12-19, every pass was found, with a median gap of 0.4 s (3.0 s at most) and at
+most 0.2° on angles, leaving aside the ends SatNOGS cut to avoid overlaps. The test keeps a selection
+covering all 46 satellites and allows 5 s and 0.3°. `scripts/satnogs_reference.py` rebuilds it.
+
 Keep in mind that SGP4 with fresh elements is accurate to about a kilometre near the epoch and
 drifts by a few kilometres per day, which is why elements are refreshed every two hours.
 
@@ -176,8 +182,9 @@ Satellite, transmitter and orbital element data come from [SatNOGS DB](https://d
 by the Libre Space Foundation and contributors, licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Any page or file showing data
 from SatNOGS DB must credit it, and data derived from it must be shared under the same licence.
-The test fixtures in `src/test/resources/satnogs-db/` are reduced copies of that data, under the
-same licence.
+The test fixtures in `src/test/resources/satnogs-db/` are reduced copies of that data, and those in
+`src/test/resources/satnogs-network/` of [SatNOGS Network](https://network.satnogs.org/)
+observations, under the same licence.
 
 Satellite groups, and orbital elements when `satmaestro.source=celestrak`, come from [CelesTrak](https://celestrak.org/).
 
