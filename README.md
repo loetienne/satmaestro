@@ -133,8 +133,9 @@ A request without satellites covers a few hundred of them, so three things keep 
    station placed just beyond its limit saw a single pass in 72 hours.
 2. **Adaptive step.** The elevation is checked every 10 seconds only when the satellite is near
    the minimum elevation. Far from it, Orekit's `ElevationDetectionAdaptableIntervalFactory`
-   gives the longest step that cannot miss a crossing. On 300 varied synthetic orbits, it found
-   exactly the same passes as a fixed 10-second step (within 1 ms), about 6 times faster.
+   estimates a longer step from the satellite's fastest angular speed. On 300 varied synthetic
+   orbits, it found the same passes as a fixed 10-second step (within 1 ms), about 5 times faster.
+   Details: [docs/core/pass-detection.md](docs/core/pass-detection.md).
 3. **Parallelism.** Satellites are independent and computed on all cores.
 
 Measured on a 2-core machine: about 450 satellites over 24 hours in roughly 4 seconds,

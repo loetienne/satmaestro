@@ -1,4 +1,4 @@
-# 00001. Satellite list and orbits come from SatNOGS DB
+# 0005. Satellite list and orbits come from SatNOGS DB
 
 Status: Accepted (2026-12-17)
 Partially superseded by [0006](0006-no-fallback-serve-last-satnogs-db-download.md) (the fallback part)
