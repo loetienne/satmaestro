@@ -11,6 +11,7 @@ import org.satmaestro.passes.PassSearchResult;
  * @param satellitesComputed   satellites that can be seen from the station at all, and were computed
  * @param satellitesInvalidOrbit satellites discarded because their orbit is invalid over the window
  *                             (re-entered, or elements too old); not counted in satellitesComputed
+ * @param passesWithStaleElements passes whose {@code staleElements} is true
  * @param elementsDownloadedAt when SatMaestro downloaded the orbital elements used (the oldest, if
  *                             they come from several downloads); null for an empty selection
  * @param elementsAgeHours     age of that download when the answer was made, to 0.1 hour; beyond the
@@ -22,6 +23,7 @@ public record PassSearchResponse(
         int satellitesRequested,
         int satellitesComputed,
         int satellitesInvalidOrbit,
+        int passesWithStaleElements,
         String elementsDownloadedAt,
         Double elementsAgeHours,
         List<PassResponse> passes) {
@@ -34,12 +36,13 @@ public record PassSearchResponse(
                 result.satellitesRequested(),
                 result.satellitesComputed(),
                 result.satellitesInvalidOrbit(),
+                result.passesWithStaleElements().size(),
                 downloadedAt == null
                         ? null
                         : downloadedAt.truncatedTo(ChronoUnit.SECONDS).toString(),
                 downloadedAt == null ? null : hoursBetween(downloadedAt, now),
                 result.passes().stream()
-                        .map(pass -> PassResponse.from(pass, result.elementsOf(pass)))
+                        .map(pass -> PassResponse.from(pass, result.elementsOf(pass), result.hasStaleElements(pass)))
                         .toList());
     }
 

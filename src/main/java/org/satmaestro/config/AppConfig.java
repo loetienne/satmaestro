@@ -1,6 +1,7 @@
 package org.satmaestro.config;
 
 import java.nio.file.Path;
+import org.satmaestro.orbit.ElementsFreshness;
 import org.satmaestro.orbit.OrbitCheck;
 import org.satmaestro.orbit.OrbitalElementsSource;
 import org.satmaestro.orbit.OrekitData;
@@ -28,8 +29,10 @@ public class AppConfig {
             PassCalculator calculator,
             SatMaestroProperties properties) {
         // The calculator bean has loaded the Orekit data, which OrbitCheck needs too.
-        OrbitCheck orbitCheck = new OrbitCheck(properties.passes().minAltitudeKm());
-        return new PassService(
-                elements, groups, calculator, orbitCheck, properties.passes().maxSatelliteHours());
+        SatMaestroProperties.Passes passes = properties.passes();
+        OrbitCheck orbitCheck = new OrbitCheck(passes.minAltitudeKm());
+        ElementsFreshness freshness = new ElementsFreshness(
+                passes.staleAfterLowOrbit(), passes.staleAfterOtherOrbits(), passes.lowOrbitMinRevsPerDay());
+        return new PassService(elements, groups, calculator, orbitCheck, freshness, passes.maxSatelliteHours());
     }
 }

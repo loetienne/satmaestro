@@ -1,12 +1,14 @@
 package org.satmaestro.api;
 
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.satmaestro.ingestion.SatnogsDbUnavailableException;
+import org.satmaestro.orbit.ElementsFreshness;
 import org.satmaestro.orbit.FakeElementsSource;
 import org.satmaestro.orbit.OmmElements;
 import org.satmaestro.orbit.OrbitCheck;
@@ -44,6 +47,7 @@ class PassControllerTest {
                 new FakeElementsSource("CelesTrak"),
                 new PassCalculator(),
                 new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
                 maxSatelliteHours);
         return MockMvcBuilders.standaloneSetup(new PassController(service, Clock.fixed(now, ZoneOffset.UTC)))
                 .setControllerAdvice(new ApiExceptionHandler())
@@ -64,6 +68,24 @@ class PassControllerTest {
                 .andExpect(jsonPath("$.elementsDownloadedAt").value("2008-09-20T12:25:40Z"))
                 .andExpect(jsonPath("$.elementsAgeHours").value(3.0))
                 .andExpect(jsonPath("$.passes[0].elementsEpoch").value("2008-09-20T12:25:40Z"));
+    }
+
+    @Test
+    void passesFromStaleElementsAreFlaggedAndCounted() throws Exception {
+        mvc.perform(get("/api/passes").param("lat", "50.6").param("lon", "5.6").param("norad", "25544"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.passes.length()").value(5))
+                .andExpect(jsonPath("$.passesWithStaleElements").value(0))
+                .andExpect(jsonPath("$.passes[*].staleElements", everyItem(is(false))));
+        mvc.perform(get("/api/passes")
+                        .param("lat", "50.6")
+                        .param("lon", "5.6")
+                        .param("norad", "25544")
+                        .param("from", "2008-10-25T00:00:00Z"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.satellitesInvalidOrbit").value(0))
+                .andExpect(jsonPath("$.passesWithStaleElements").value(greaterThan(0)))
+                .andExpect(jsonPath("$.passes[*].staleElements", everyItem(is(true))));
     }
 
     @Test
@@ -171,7 +193,12 @@ class PassControllerTest {
             }
         };
         PassService service = new PassService(
-                down, new FakeElementsSource("CelesTrak"), new PassCalculator(), new OrbitCheck(120), 40_000);
+                down,
+                new FakeElementsSource("CelesTrak"),
+                new PassCalculator(),
+                new OrbitCheck(120),
+                new ElementsFreshness(Duration.ofDays(30), Duration.ofDays(90), 11),
+                40_000);
         MockMvc unavailable = MockMvcBuilders.standaloneSetup(new PassController(service))
                 .setControllerAdvice(new ApiExceptionHandler())
                 .build();

@@ -1,8 +1,5 @@
 package org.satmaestro.api;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import org.satmaestro.orbit.OmmElements;
 import org.satmaestro.orbit.SatellitePass;
@@ -14,6 +11,8 @@ import org.satmaestro.orbit.SatellitePass;
  *                       (through SatNOGS DB) or {@code CelesTrak} (source celestrak, or a group request)
  * @param elementsEpoch  epoch of those elements, UTC to the second: when the orbit was measured.
  *                       For information only; old epochs mean less accurate predictions
+ * @param staleElements  true if those elements were too old for their kind of orbit at the start of the
+ *                       pass, so that its times may be wrong (ADR 0008)
  */
 public record PassResponse(
         int noradId,
@@ -28,9 +27,10 @@ public record PassResponse(
         boolean startsBeforeWindow,
         boolean endsAfterWindow,
         String elementsSource,
-        String elementsEpoch) {
+        String elementsEpoch,
+        boolean staleElements) {
 
-    public static PassResponse from(SatellitePass pass, OmmElements elements) {
+    public static PassResponse from(SatellitePass pass, OmmElements elements, boolean staleElements) {
         return new PassResponse(
                 pass.noradId(),
                 pass.satelliteName(),
@@ -44,19 +44,13 @@ public record PassResponse(
                 pass.startsBeforeWindow(),
                 pass.endsAfterWindow(),
                 elements == null ? null : elements.source(),
-                elements == null ? null : epochUtc(elements.epoch()));
-    }
-
-    /** OMM epochs are UTC without a zone, for example {@code 2008-09-20T12:25:40.104192}. */
-    private static String epochUtc(String epoch) {
-        try {
-            return LocalDateTime.parse(epoch)
-                    .toInstant(ZoneOffset.UTC)
-                    .truncatedTo(ChronoUnit.SECONDS)
-                    .toString();
-        } catch (DateTimeParseException | NullPointerException e) {
-            return null;
-        }
+                elements == null
+                        ? null
+                        : elements.epochInstant()
+                                .map(epoch ->
+                                        epoch.truncatedTo(ChronoUnit.SECONDS).toString())
+                                .orElse(null),
+                staleElements);
     }
 
     private static double round(double degrees) {
